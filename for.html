@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.4rem;
+        color: #111;
+      }
+      .subtitle {
+        font-size: 0.9rem;
+        color: #888;
+        margin-bottom: 1.5rem;
+      }
+
+      .field {
+        margin-bottom: 1.2rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.35rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.95rem;
+        border: 1.5px solid #ddd;
+        border-radius: 7px;
+        outline: none;
+        font-family: Arial, sans-serif;
+        transition: border-color 0.2s;
+      }
+      input:focus {
+        border-color: #4f7ef7;
+      }
+      input.valid {
+        border-color: #22c55e;
+      }
+      input.invalid {
+        border-color: #ef4444;
+      }
+
+      .msg {
+        font-size: 0.78rem;
+        margin-top: 0.3rem;
+        min-height: 1em;
+      }
+      .msg.ok {
+        color: #22c55e;
+      }
+      .msg.err {
+        color: #ef4444;
+      }
+
+      .pw-wrap {
+        position: relative;
+      }
+      .pw-wrap input {
+        padding-right: 2.8rem;
+      }
+      .eye-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #888;
+        padding: 0;
+      }
+
+      .strength-bar {
+        height: 5px;
+        background: #e5e7eb;
+        border-radius: 99px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+      }
+      .strength-fill {
+        height: 100%;
+        border-radius: 99px;
+        width: 0%;
+        transition:
+          width 0.3s,
+          background 0.3s;
+      }
+      .strength-text {
+        font-size: 0.75rem;
+        color: #888;
+        margin-top: 0.25rem;
+      }
+
+      button[type="submit"] {
+        width: 100%;
+        margin-top: 0.5rem;
+        padding: 0.75rem;
+        background: #4f7ef7;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      button[type="submit"]:hover {
+        background: #3a67e0;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: #22c55e;
+        color: #fff;
+        padding: 0.6rem 1.2rem;
+        border-radius: 99px;
+        font-size: 0.85rem;
+        opacity: 0;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .divider {
+        border: none;
+        border-top: 1px solid #eee;
+        margin: 1.5rem 0;
+      }
+
+      .log-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+      .log-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #555;
+      }
+      .clear-btn {
+        font-size: 0.78rem;
+        color: #ef4444;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .empty {
+        font-size: 0.85rem;
+        color: #aaa;
+        text-align: center;
+        padding: 0.5rem 0;
+      }
+
+      .log-item {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 7px;
+        padding: 0.6rem 0.85rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.82rem;
+      }
+      .log-item .name {
+        font-weight: 600;
+        color: #111;
+      }
+      .log-item .info {
+        color: #666;
+        margin-top: 2px;
+      }
+      .log-item .date {
+        color: #aaa;
+        font-size: 0.73rem;
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Create Account</h1>
+      <p class="subtitle">Fill in your details below.</p>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="John Smith" />
+          <div class="msg" id="nameMsg"></div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="john@email.com" />
+          <div class="msg" id="emailMsg"></div>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="555-123-4567" />
+          <div class="msg" id="phoneMsg"></div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="Min. 8 characters"
+            />
+            <button type="button" class="eye-btn" id="eyeBtn">👁</button>
+          </div>
+          <div class="strength-bar">
+            <div class="strength-fill" id="fill"></div>
+          </div>
+          <div class="strength-text" id="strengthText"></div>
+          <div class="msg" id="pwMsg"></div>
+        </div>
+
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <hr class="divider" />
+
+      <div class="log-header">
+        <span class="log-title">Saved Submissions</span>
+        <button class="clear-btn" id="clearBtn">Clear all</button>
+      </div>
+      <div id="log"></div>
+    </div>
+
+    <div class="toast" id="toast">✓ Saved!</div>
+
+    <script>
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function mark(input, msgEl, ok, msg) {
+        if (input.value === "") {
+          input.className = "";
+          msgEl.textContent = "";
+          return;
+        }
+        input.className = ok ? "valid" : "invalid";
+        msgEl.textContent = msg;
+        msgEl.className = "msg " + (ok ? "ok" : "err");
+      }
+
+      function checkName(v) {
+        return v.trim().split(/\s+/).length >= 2;
+      }
+      function checkEmail(v) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      }
+      function checkPhone(v) {
+        return v.replace(/\D/g, "").length >= 7;
+      }
+      function checkPw(v) {
+        return v.length >= 8;
+      }
+
+      $("name").addEventListener("input", function () {
+        mark(
+          this,
+          $("nameMsg"),
+          checkName(this.value),
+          checkName(this.value) ? "✓ Looks good" : "Enter first and last name",
+        );
+      });
+
+      $("email").addEventListener("input", function () {
+        mark(
+          this,
+          $("emailMsg"),
+          checkEmail(this.value),
+          checkEmail(this.value)
+            ? "✓ Valid email"
+            : "Enter a valid email address",
+        );
+      });
+
+      $("phone").addEventListener("input", function () {
+        mark(
+          this,
+          $("phoneMsg"),
+          checkPhone(this.value),
+          checkPhone(this.value)
+            ? "✓ Valid number"
+            : "Enter a valid phone number",
+        );
+      });
+
+      $("password").addEventListener("input", function () {
+        var pw = this.value;
+        if (!pw) {
+          $("fill").style.width = "0%";
+          $("strengthText").textContent = "";
+          $("pwMsg").textContent = "";
+          this.className = "";
+          return;
+        }
+        var score = 0;
+        if (pw.length >= 8) score++;
+        if (pw.length >= 12) score++;
+        if (/[A-Z]/.test(pw)) score++;
+        if (/[0-9]/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+        var levels = [
+          { label: "Too weak", color: "#ef4444", pct: 20 },
+          { label: "Weak", color: "#f97316", pct: 35 },
+          { label: "Fair", color: "#eab308", pct: 55 },
+          { label: "Good", color: "#84cc16", pct: 75 },
+          { label: "Strong", color: "#22c55e", pct: 90 },
+          { label: "Very strong", color: "#16a34a", pct: 100 },
+        ];
+        var lv = levels[score];
+        $("fill").style.width = lv.pct + "%";
+        $("fill").style.background = lv.color;
+        $("strengthText").textContent = "Strength: " + lv.label;
+
+        var ok = score >= 2;
+        mark(
+          this,
+          $("pwMsg"),
+          ok,
+          ok
+            ? "✓ Password accepted"
+            : "Add uppercase letters, numbers, or symbols",
+        );
+      });
+
+      $("eyeBtn").addEventListener("click", function () {
+        var pw = $("password");
+        if (pw.type === "password") {
+          pw.type = "text";
+          this.textContent = "🙈";
+        } else {
+          pw.type = "password";
+          this.textContent = "👁";
+        }
+      });
+
+      function getList() {
+        try {
+          return JSON.parse(localStorage.getItem("submissions") || "[]");
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function renderLog() {
+        var list = getList();
+        if (!list.length) {
+          $("log").innerHTML = '<p class="empty">No submissions yet.</p>';
+          return;
+        }
+        $("log").innerHTML = list
+          .map(function (s) {
+            return (
+              '<div class="log-item">' +
+              '<div class="name">' +
+              s.name +
+              "</div>" +
+              '<div class="info">' +
+              s.email +
+              " &nbsp;·&nbsp; " +
+              s.phone +
+              "</div>" +
+              '<div class="date">' +
+              s.date +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      $("form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("name").value.trim();
+        var email = $("email").value.trim();
+        var phone = $("phone").value.trim();
+        var pw = $("password").value;
+
+        if (
+          !checkName(name) ||
+          !checkEmail(email) ||
+          !checkPhone(phone) ||
+          !checkPw(pw)
+        ) {
+          alert("Please fix the highlighted errors before submitting.");
+          return;
+        }
+
+        var list = getList();
+        list.unshift({
+          name: name,
+          email: email,
+          phone: phone,
+          date: new Date().toLocaleString(),
+        });
+        localStorage.setItem("submissions", JSON.stringify(list));
+        renderLog();
+
+        $("toast").classList.add("show");
+        setTimeout(function () {
+          $("toast").classList.remove("show");
+        }, 2500);
+
+        $("form").reset();
+        ["name", "email", "phone", "password"].forEach(function (id) {
+          $(id).className = "";
+        });
+        ["nameMsg", "emailMsg", "phoneMsg", "pwMsg"].forEach(function (id) {
+          $(id).textContent = "";
+        });
+        $("fill").style.width = "0%";
+        $("strengthText").textContent = "";
+        $("eyeBtn").textContent = "👁";
+      });
+
+      $("clearBtn").addEventListener("click", function () {
+        if (confirm("Clear all saved submissions?")) {
+          localStorage.removeItem("submissions");
+          renderLog();
+        }
+      });
+
+      renderLog();
+    </script>
+  </body>
+</html>
